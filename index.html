@@ -1,168 +1,47 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Fundamental Algo Trading</title>
-  <style>
-    body {
-      font-family: Arial;
-      max-width: 900px;
-      margin: auto;
-      padding: 20px;
-      background: #0f172a;
-      color: #e2e8f0;
-      line-height: 1.6;
-    }
-
-    h1, h2 {
-      color: #38bdf8;
-    }
-
-    .box {
-      background: #020617;
-      padding: 20px;
-      border-radius: 10px;
-      margin-bottom: 20px;
-    }
-
-    .highlight {
-      background: #1e293b;
-      padding: 10px;
-      border-left: 4px solid #38bdf8;
-      margin: 15px 0;
-    }
-
-    pre {
-      background: black;
-      padding: 15px;
-      border-radius: 8px;
-      overflow-x: auto;
-      color: #00ff9f;
-    }
-
-    ul {
-      padding-left: 20px;
-    }
-  </style>
+    <title>Trading Monitor</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: sans-serif; background: #121212; color: white; padding: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .card { background: #1e1e1e; padding: 20px; border-radius: 10px; border: 1px solid #333; }
+        .profit { color: #4caf50; font-size: 24px; font-weight: bold; }
+        .drawdown { color: #f44336; }
+    </style>
 </head>
-
 <body>
+    <h1>Multi-Account Monitoring</h1>
+    <div id="dashboard" class="grid"></div>
 
-<h1>📘 Fundamental Algo Trading</h1>
+    <script>
+        const SB_URL = "https://dbkbxiyhvomjamtdnfuf.supabase.co";
+        const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRia2J4aXlodm9tamFtdGRuZnVmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzOTI4NDYsImV4cCI6MjA5MDk2ODg0Nn0.W_nSLLHa1q_yvH76Rqy82E577TMtYH1Gk20wXOEe1F0";
 
-<div class="box">
-<h2>Apa Itu Algo Trading?</h2>
-<p>Algo trading adalah metode trading menggunakan program komputer (EA) untuk eksekusi otomatis berdasarkan rule.</p>
+        async function fetchData() {
+            const res = await fetch(`${SB_URL}/rest/v1/trading_accounts`, {
+                headers: { "apikey": SB_KEY, "Authorization": `Bearer ${SB_KEY}` }
+            });
+            const data = await res.json();
+            renderCards(data);
+        }
 
-<ul>
-<li>Rule-based system</li>
-<li>Tanpa emosi</li>
-<li>Bisa jalan 24 jam</li>
-<li>Cocok untuk scaling</li>
-</ul>
+        function renderCards(accounts) {
+            const container = document.getElementById('dashboard');
+            container.innerHTML = accounts.map(acc => `
+                <div class="card">
+                    <h3>${acc.account_name} (${acc.broker_name})</h3>
+                    <p>Balance: $${acc.balance}</p>
+                    <div class="profit">Profit: $${acc.profit}</div>
+                    <p class="drawdown">Daily DD: ${acc.daily_drawdown}% | Max DD: ${acc.max_drawdown}%</p>
+                    <small>Last Update: ${new Date(acc.last_update).toLocaleTimeString()}</small>
+                </div>
+            `).join('');
+        }
 
-<div class="highlight">
-⚠️ Tetap harus dicek berkala karena market dinamis
-</div>
-</div>
-
-<div class="box">
-<h2>📌 Contoh Rule</h2>
-<ul>
-<li>Buy saat EMA 50 cross EMA 200</li>
-<li>Sell saat RSI > 70</li>
-<li>Close saat profit $10</li>
-</ul>
-</div>
-
-<div class="box">
-<h2>🧠 3 Pondasi Algo Trading</h2>
-
-<h3>1. Logic Strategy</h3>
-<ul>
-<li>Kapan entry</li>
-<li>Kapan exit</li>
-<li>Kapan cut loss</li>
-</ul>
-
-<h3>2. Risk Management</h3>
-<ul>
-<li>Lot size</li>
-<li>Max drawdown</li>
-<li>Stop loss</li>
-</ul>
-
-<h3>3. Execution System</h3>
-<ul>
-<li>VPS</li>
-<li>Broker</li>
-<li>Latency</li>
-</ul>
-</div>
-
-<div class="box">
-<h2>💻 Contoh EA Sederhana</h2>
-
-<pre>
-void OnTick()
-{
-   if (OrdersTotal() == 0)
-   {
-     OrderSend(Symbol(), OP_BUY, 0.01, Ask, 3, 0, 0);
-   }
-}
-</pre>
-
-</div>
-
-<div class="box">
-<h2>📊 Tipe Strategi</h2>
-
-<ul>
-<li><b>One Shoot</b> → aman, drawdown kecil</li>
-<li><b>Averaging</b> → bisa recovery, tapi berisiko</li>
-<li><b>Martingale</b> → cepat profit, tapi bisa MC</li>
-<li><b>Hedging</b> → kontrol drawdown, kompleks</li>
-</ul>
-
-</div>
-
-<div class="box">
-<h2>💰 Money Management</h2>
-
-<ul>
-<li>Risk per trade: 1–5%</li>
-<li>Max drawdown: 20–30%</li>
-<li>Lot scaling harus konservatif</li>
-</ul>
-
-<div class="highlight">
-“Lebih baik profit pelan tapi bertahan lama”
-</div>
-
-</div>
-
-<div class="box">
-<h2>🚀 Scaling Strategy</h2>
-
-<ul>
-<li>Multi account</li>
-<li>Compounding</li>
-<li>Hybrid (withdraw + grow)</li>
-</ul>
-
-</div>
-
-<div class="box">
-<h2>🔥 Kesimpulan</h2>
-
-<ul>
-<li>Logic kuat</li>
-<li>Risk management ketat</li>
-<li>Konsistensi</li>
-<li>Scaling</li>
-</ul>
-
-</div>
-
+        setInterval(fetchData, 30000); // Refresh web tiap 30 detik
+        fetchData();
+    </script>
 </body>
 </html>
